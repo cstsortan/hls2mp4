@@ -14,20 +14,23 @@ AUDIO_FRAME_TOLERANCE=20
 
 # Parallel arrays (compatible with bash 3.x)
 LABELS=(
-    video1_cloudfront video2_640x1138 video3_1916x1078
-    video4_576x1024 video5_1080x1920 video6_636x358
-    video7_576x1028 video8_960x720 video9_480x848
+    tears_of_steel fmp4_bipbop tears_of_steel_mp4
+    live_akamai_1 live_akamai_2 dolby_stereo
+    dolby_multichannel dolby_multilang azure_promo_1
+    azure_promo_2 azure_4k
 )
 URLS=(
-    "https://d27w4lh5yxylh4.cloudfront.net/c17b25bf-c85b-4679-987c-eec6ee712ffc/hls/1718726961938-780392657028.m3u8"
-    "https://vod-v3-prod.prod.aws.the8app.com/c82225eb-8f30-4d6a-9fe6-a18c4823148f/hls/1749885188315-1240449479495.m3u8"
-    "https://vod-v3-prod.prod.aws.the8app.com/099a48e1-a6d1-42ee-96eb-4fd049b9fe56/hls/1749721570416-video.m3u8"
-    "https://vod-prod.prod.aws.the8app.com/a6669e81-838c-4e69-a63d-17e1e107a22d/hls/1739724774388-1000001435_1739724772783.m3u8"
-    "https://vod-prod.prod.aws.the8app.com/c1876ba1-3808-45b5-8c7c-fd16daf61e98/hls/1723379057795-1329134299537.m3u8"
-    "https://vod-v3-prod.prod.aws.the8app.com/8e6d6514-d388-421e-aa86-a938ed2cd9e5/hls/1749647505769-video.m3u8"
-    "https://vod-prod.prod.aws.the8app.com/4146ea75-41e9-4303-9ddb-2960c3da8d73/hls/1740207690455-1000001553_1740207688495.m3u8"
-    "https://vod-v3-prod.prod.aws.the8app.com/f1108853-8da6-46a2-9223-b8a5d26ad82f/hls/1749481243649-509490515582.m3u8"
-    "https://vod-v3-prod.prod.aws.the8app.com/ef340278-60ba-4510-8d3a-05b72652783c/hls/1749151593282-video.m3u8"
+    "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8"
+    "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8"
+    "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.mp4/.m3u8"
+    "https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8"
+    "https://moctobpltc-i.akamaihd.net/hls/live/571329/eight/playlist.m3u8"
+    "http://d3rlna7iyyu8wu.cloudfront.net/skip_armstrong/skip_armstrong_stereo_subs.m3u8"
+    "http://d3rlna7iyyu8wu.cloudfront.net/skip_armstrong/skip_armstrong_multichannel_subs.m3u8"
+    "http://d3rlna7iyyu8wu.cloudfront.net/skip_armstrong/skip_armstrong_multi_language_subs.m3u8"
+    "http://amssamples.streaming.mediaservices.windows.net/91492735-c523-432b-ba01-faba6c2206a2/AzureMediaServicesPromo.ism/manifest(format=m3u8-aapl)"
+    "http://amssamples.streaming.mediaservices.windows.net/69fbaeba-8e92-4740-aedc-ce09ae945073/AzurePromo.ism/manifest(format=m3u8-aapl)"
+    "http://amssamples.streaming.mediaservices.windows.net/634cd01c-6822-4630-8444-8dd6279f94c6/CaminandesLlamaDrama4K.ism/manifest(format=m3u8-aapl)"
 )
 
 # === Helper functions ===

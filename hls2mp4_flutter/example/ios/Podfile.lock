@@ -1,0 +1,46 @@
+PODS:
+  - curl (8.5.0)
+  - Flutter (1.0.0)
+  - hls2mp4_flutter (0.0.1):
+    - curl (~> 8.5.0)
+    - Flutter
+    - mbedTLS (~> 2.14.1)
+  - mbedTLS (2.14.1)
+  - open_file_ios (1.0.3):
+    - Flutter
+  - path_provider_foundation (0.0.1):
+    - Flutter
+    - FlutterMacOS
+
+DEPENDENCIES:
+  - Flutter (from `Flutter`)
+  - hls2mp4_flutter (from `.symlinks/plugins/hls2mp4_flutter/ios`)
+  - open_file_ios (from `.symlinks/plugins/open_file_ios/ios`)
+  - path_provider_foundation (from `.symlinks/plugins/path_provider_foundation/darwin`)
+
+SPEC REPOS:
+  trunk:
+    - curl
+    - mbedTLS
+
+EXTERNAL SOURCES:
+  Flutter:
+    :path: Flutter
+  hls2mp4_flutter:
+    :path: ".symlinks/plugins/hls2mp4_flutter/ios"
+  open_file_ios:
+    :path: ".symlinks/plugins/open_file_ios/ios"
+  path_provider_foundation:
+    :path: ".symlinks/plugins/path_provider_foundation/darwin"
+
+SPEC CHECKSUMS:
+  curl: 2434605f45359455eb8f86db1593b9dc2c19654d
+  Flutter: cabc95a1d2626b1b06e7179b784ebcf0c0cde467
+  hls2mp4_flutter: 2e314f85b30eb8cfe24079008d3fb1243fd5ebf0
+  mbedTLS: 573af4e801459864edfff2d51f5e9febe5165a04
+  open_file_ios: 46184d802ee7959203f6392abcfa0dd49fdb5be0
+  path_provider_foundation: bb55f6dbba17d0dccd6737fe6f7f34fbd0376880
+
+PODFILE CHECKSUM: 47a757a7853adf00f34d8294fd2037725e0d47ac
+
+COCOAPODS: 1.16.2

@@ -1,0 +1,23 @@
+name: hls2mp4_flutter_example
+description: "Demonstrates how to use the hls2mp4_flutter plugin."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+  hls2mp4_flutter:
+    path: ../
+  path_provider: ^2.1.0
+  open_file: ^3.5.10
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
