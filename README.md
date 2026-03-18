@@ -15,6 +15,12 @@ A C library that converts HLS streams (.m3u8) to MP4 files without FFmpeg or any
 - No global state; fully reentrant
 - C99, no compiler extensions
 
+## Limitations
+
+- **MPEG-TS segments only** — The library supports HLS streams with MPEG-TS (`.ts`) segments. Streams using fMP4 (fragmented MP4 / `.m4s`) segments are not currently supported. You can identify fMP4 playlists by the `#EXT-X-MAP` tag in the media playlist.
+- **VOD only** — Live streams (playlists without `#EXT-X-ENDLIST`) are not supported. The library downloads all segments listed in the playlist; live playlists with a sliding window will fail or produce incomplete output.
+- **H.264 + AAC only** — The demuxer extracts H.264 video and AAC audio. Other codecs (H.265/HEVC, AC-3, EAC-3) are not demuxed.
+
 ## Dependencies
 
 All dependencies are permissively licensed:

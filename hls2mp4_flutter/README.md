@@ -11,6 +11,12 @@ A Flutter plugin for converting HLS streams (.m3u8) to MP4 files. Uses a pure C 
 - Runs on a background isolate (non-blocking)
 - No FFmpeg, no GPL/LGPL code
 
+## Limitations
+
+- **MPEG-TS segments only** — fMP4 (`.m4s`) segments are not supported. Playlists with `#EXT-X-MAP` will fail.
+- **VOD only** — Live streams without `#EXT-X-ENDLIST` are not supported.
+- **H.264 + AAC only** — Other codecs (HEVC, AC-3) are not supported.
+
 ## Platforms
 
 | Platform | Status |
