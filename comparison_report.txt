@@ -1,0 +1,197 @@
+================================================================================
+  hls2mp4 vs ffmpeg Comparison Report
+  Wed Mar 18 19:36:29 EET 2026
+================================================================================
+
+--------------------------------------------------------------------------------
+  video1_cloudfront
+--------------------------------------------------------------------------------
+  Property             hls2mp4                   ffmpeg                    Match
+  --------             -------                   ------                    -----
+  Video codec          h264                      h264                      OK
+  Resolution           1920x1080                 1920x1080                 OK
+  Pixel format         yuv420p                   yuv420p                   OK
+  H.264 profile        High                      High                      OK
+  H.264 level          40                        40                        OK
+  Video duration       83.713333s                83.720000s                OK
+  Video frames         2093                      2093                      OK
+  Audio codec          aac                       aac                       OK
+  Sample rate          48000Hz                   48000Hz                   OK
+  Channels             2                         2                         OK
+  AAC profile          LC                        HE-AAC                    OK
+  Audio duration       83.780000s                83.712000s                OK
+  Audio frames         3925                      1962                      OK
+  File size            20526.7 KB                20247.0 KB                1.4%
+  Clean decode         yes                       yes                       OK
+
+  RESULT: PASS
+
+--------------------------------------------------------------------------------
+  video2_640x1138
+--------------------------------------------------------------------------------
+  Property             hls2mp4                   ffmpeg                    Match
+  --------             -------                   ------                    -----
+  Video codec          h264                      h264                      OK
+  Resolution           1080x1920                 1080x1920                 OK
+  Pixel format         yuv420p                   yuv420p                   OK
+  H.264 profile        High                      High                      OK
+  H.264 level          40                        40                        OK
+  Video duration       29.366667s                29.366667s                OK
+  Video frames         881                       881                       OK
+  Audio codec          aac                       aac                       OK
+  Sample rate          48000Hz                   48000Hz                   OK
+  Channels             2                         2                         OK
+  AAC profile          LC                        HE-AAC                    OK
+  Audio duration       29.388000s                29.354667s                OK
+  Audio frames         1376                      688                       OK
+  File size            31845.6 KB                31753.5 KB                0.3%
+  Clean decode         yes                       yes                       OK
+
+  RESULT: PASS
+
+--------------------------------------------------------------------------------
+  video3_1916x1078
+--------------------------------------------------------------------------------
+  Property             hls2mp4                   ffmpeg                    Match
+  --------             -------                   ------                    -----
+  Video codec          h264                      h264                      OK
+  Resolution           1080x1920                 1080x1920                 OK
+  Pixel format         yuvj420p                  yuvj420p                  OK
+  H.264 profile        High                      High                      OK
+  H.264 level          40                        40                        OK
+  Video duration       28.866667s                28.866667s                OK
+  Video frames         866                       866                       OK
+  Audio codec          aac                       aac                       OK
+  Sample rate          48000Hz                   48000Hz                   OK
+  Channels             2                         2                         OK
+  AAC profile          LC                        HE-AAC                    OK
+  Audio duration       28.897333s                28.842667s                OK
+  Audio frames         1353                      676                       OK
+  File size            26999.4 KB                26908.5 KB                0.3%
+  Clean decode         yes                       yes                       OK
+
+  RESULT: PASS
+
+--------------------------------------------------------------------------------
+  video4_576x1024
+--------------------------------------------------------------------------------
+  Property             hls2mp4                   ffmpeg                    Match
+  --------             -------                   ------                    -----
+  Video codec          h264                      h264                      OK
+  Resolution           1920x1080                 1920x1080                 OK
+  Pixel format         yuv420p                   yuv420p                   OK
+  H.264 profile        High                      High                      OK
+  H.264 level          40                        40                        OK
+  Video duration       9.166667s                 9.166667s                 OK
+  Video frames         275                       275                       OK
+  Audio codec          aac                       aac                       OK
+  Sample rate          48000Hz                   48000Hz                   OK
+  Channels             2                         2                         OK
+  AAC profile          LC                        HE-AAC                    OK
+  Audio duration       9.185333s                 9.130667s                 OK
+  Audio frames         429                       214                       OK
+  File size            7903.8 KB                 7875.2 KB                 0.4%
+  Clean decode         yes                       yes                       OK
+
+  RESULT: PASS
+
+--------------------------------------------------------------------------------
+  video5_1080x1920
+--------------------------------------------------------------------------------
+  Property             hls2mp4                   ffmpeg                    Match
+  --------             -------                   ------                    -----
+  Video codec          h264                      h264                      OK
+  Resolution           1920x1080                 1920x1080                 OK
+  Pixel format         yuv420p                   yuv420p                   OK
+  H.264 profile        High                      High                      OK
+  H.264 level          40                        40                        OK
+  Video duration       90.023656s                90.023667s                OK
+  Video frames         2699                      2699                      OK
+  Audio codec          aac                       aac                       OK
+  Sample rate          48000Hz                   48000Hz                   OK
+  Channels             2                         2                         OK
+  AAC profile          LC                        HE-AAC                    OK
+  Audio duration       90.038687s                89.984000s                OK
+  Audio frames         4219                      2109                      OK
+  File size            34934.4 KB                34651.5 KB                0.8%
+  Clean decode         yes                       yes                       OK
+
+  RESULT: PASS
+
+--------------------------------------------------------------------------------
+  video6_636x358
+--------------------------------------------------------------------------------
+  SKIP: missing file(s)
+
+--------------------------------------------------------------------------------
+  video7_576x1028
+--------------------------------------------------------------------------------
+  Property             hls2mp4                   ffmpeg                    Match
+  --------             -------                   ------                    -----
+  Video codec          h264                      h264                      OK
+  Resolution           1920x1080                 1920x1080                 OK
+  Pixel format         yuv420p                   yuv420p                   OK
+  H.264 profile        High                      High                      OK
+  H.264 level          40                        40                        OK
+  Video duration       27.033333s                27.033333s                OK
+  Video frames         811                       811                       OK
+  Audio codec          aac                       aac                       OK
+  Sample rate          48000Hz                   48000Hz                   OK
+  Channels             2                         2                         OK
+  AAC profile          LC                        HE-AAC                    OK
+  Audio duration       27.084000s                27.050667s                OK
+  Audio frames         1268                      634                       OK
+  File size            8449.1 KB                 8364.5 KB                 1.0%
+  Clean decode         yes                       yes                       OK
+
+  RESULT: PASS
+
+--------------------------------------------------------------------------------
+  video8_960x720
+--------------------------------------------------------------------------------
+  Property             hls2mp4                   ffmpeg                    Match
+  --------             -------                   ------                    -----
+  Video codec          h264                      h264                      OK
+  Resolution           1708x1280                 1708x1280                 OK
+  Pixel format         yuv420p                   yuv420p                   OK
+  H.264 profile        High                      High                      OK
+  H.264 level          42                        42                        OK
+  Video duration       18.603167s                18.600000s                OK
+  Video frames         558                       558                       OK
+  Audio codec          aac                       aac                       OK
+  Sample rate          48000Hz                   48000Hz                   OK
+  Channels             2                         2                         OK
+  AAC profile          HE-AAC                    HE-AAC                    OK
+  Audio duration       18.560000s                18.560000s                OK
+  Audio frames         435                       435                       OK
+  File size            12389.9 KB                12405.2 KB                -0.1%
+  Clean decode         yes                       yes                       OK
+
+  RESULT: PASS
+
+--------------------------------------------------------------------------------
+  video9_480x848
+--------------------------------------------------------------------------------
+  Property             hls2mp4                   ffmpeg                    Match
+  --------             -------                   ------                    -----
+  Video codec          h264                      h264                      OK
+  Resolution           726x1280                  726x1280                  OK
+  Pixel format         yuv420p                   yuv420p                   OK
+  H.264 profile        High                      High                      OK
+  H.264 level          32                        32                        OK
+  Video duration       47.269833s                47.266667s                OK
+  Video frames         1418                      1418                      OK
+  Audio codec          aac                       aac                       OK
+  Sample rate          48000Hz                   48000Hz                   OK
+  Channels             2                         2                         OK
+  AAC profile          HE-AAC                    HE-AAC                    OK
+  Audio duration       47.274667s                47.274667s                OK
+  Audio frames         1108                      1108                      OK
+  File size            20194.7 KB                20232.6 KB                -0.2%
+  Clean decode         yes                       yes                       OK
+
+  RESULT: PASS
+
+================================================================================
+  SUMMARY: 8/8 passed, 0 failed
+================================================================================

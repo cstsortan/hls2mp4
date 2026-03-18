@@ -137,6 +137,26 @@ int muxer_set_video_params(Muxer *m, const uint8_t *sps, size_t sps_size,
     return HLS2MP4_OK;
 }
 
+static int sr_to_freq_index(int sample_rate)
+{
+    switch (sample_rate) {
+        case 96000: return 0;
+        case 88200: return 1;
+        case 64000: return 2;
+        case 48000: return 3;
+        case 44100: return 4;
+        case 32000: return 5;
+        case 24000: return 6;
+        case 22050: return 7;
+        case 16000: return 8;
+        case 12000: return 9;
+        case 11025: return 10;
+        case 8000:  return 11;
+        case 7350:  return 12;
+        default:    return 4;
+    }
+}
+
 int muxer_set_audio_params(Muxer *m, int sample_rate,
                            int channels, int aac_profile)
 {
@@ -159,24 +179,7 @@ int muxer_set_audio_params(Muxer *m, int sample_rate,
     tr.default_duration = 1024;
     tr.u.a.channelcount = channels;
 
-    int freq_index;
-    switch (sample_rate) {
-        case 96000: freq_index = 0; break;
-        case 88200: freq_index = 1; break;
-        case 64000: freq_index = 2; break;
-        case 48000: freq_index = 3; break;
-        case 44100: freq_index = 4; break;
-        case 32000: freq_index = 5; break;
-        case 24000: freq_index = 6; break;
-        case 22050: freq_index = 7; break;
-        case 16000: freq_index = 8; break;
-        case 12000: freq_index = 9; break;
-        case 11025: freq_index = 10; break;
-        case 8000:  freq_index = 11; break;
-        case 7350:  freq_index = 12; break;
-        default:    freq_index = 4;  break;
-    }
-
+    int freq_index = sr_to_freq_index(sample_rate);
     int obj_type = (aac_profile > 0) ? aac_profile : 2;
     uint8_t dsi[2];
     dsi[0] = (uint8_t)((obj_type << 3) | (freq_index >> 1));
@@ -273,6 +276,11 @@ int muxer_write_video(Muxer *m, const uint8_t *data,
         return HLS2MP4_ERR_MUXER;
 
     (void)is_keyframe;
+
+    /* Skip frames with non-increasing DTS (duplicates at segment boundaries) */
+    if (m->has_pending_video && dts_90k >= 0 && dts_90k <= m->pending_video_dts) {
+        return HLS2MP4_OK;
+    }
 
     size_t filt_size = 0;
     uint8_t *filtered = filter_nals(data, size, &filt_size);

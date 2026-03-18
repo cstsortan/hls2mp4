@@ -11,3 +11,4 @@ output_mp4/
 debug_segment
 debug_pat_pmt
 validate_mp4
+tests/output_mp4/
