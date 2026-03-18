@@ -26,6 +26,11 @@ typedef struct {
     int       video_params_set;
     int       audio_params_set;
     int       error;
+
+    /* PTS normalization: all timestamps are offset by base_pts so the
+       output MP4 starts near time 0 while preserving the A/V offset. */
+    int64_t   base_pts;       /* minimum PTS seen across all streams */
+    int       base_pts_set;   /* 1 once base_pts is established */
 } MuxState;
 
 static void log_msg(const hls2mp4_options *opts, const char *fmt, ...)
@@ -321,6 +326,25 @@ static void ts_frame_callback(const TsFrame *frame, void *userdata)
     MuxState *ms = (MuxState *)userdata;
     if (ms->error) return;
 
+    /* Establish base PTS from the very first timestamp we see (audio or video).
+       All subsequent timestamps are normalized relative to this so the MP4
+       starts near time 0 while preserving the A/V offset. */
+    int64_t raw_pts = frame->pts;
+    int64_t raw_dts = frame->dts;
+    if (!ms->base_pts_set && raw_pts >= 0) {
+        /* Use the earliest DTS if available, otherwise PTS */
+        ms->base_pts = (raw_dts >= 0 && raw_dts < raw_pts) ? raw_dts : raw_pts;
+        ms->base_pts_set = 1;
+    }
+
+    /* Update base if we see an earlier timestamp (audio often arrives
+       before video in the demux callback order) */
+    if (ms->base_pts_set) {
+        int64_t earliest = (raw_dts >= 0) ? raw_dts : raw_pts;
+        if (earliest >= 0 && earliest < ms->base_pts)
+            ms->base_pts = earliest;
+    }
+
     if (frame->type == STREAM_VIDEO) {
         if (!ms->video_params_set) {
             const uint8_t *sps, *pps;
@@ -352,9 +376,19 @@ static void ts_frame_callback(const TsFrame *frame, void *userdata)
                 p++;
             }
 
-            int64_t pts_ms = (frame->pts >= 0) ? frame->pts / 90 : 0;
+            int64_t dts_90k = (raw_dts >= 0) ? raw_dts : (raw_pts >= 0) ? raw_pts : 0;
+            int64_t pts_90k = (raw_pts >= 0) ? raw_pts : dts_90k;
+
+            /* Normalize relative to base */
+            if (ms->base_pts_set) {
+                dts_90k -= ms->base_pts;
+                pts_90k -= ms->base_pts;
+                if (dts_90k < 0) dts_90k = 0;
+                if (pts_90k < 0) pts_90k = 0;
+            }
+
             int ret = muxer_write_video(ms->muxer, frame->data, frame->size,
-                                        pts_ms, is_key);
+                                        dts_90k, pts_90k, is_key);
             if (ret != HLS2MP4_OK) ms->error = ret;
         }
     } else if (frame->type == STREAM_AUDIO) {
@@ -367,8 +401,14 @@ static void ts_frame_callback(const TsFrame *frame, void *userdata)
             }
         }
         if (ms->audio_params_set) {
-            int64_t pts_ms = (frame->pts >= 0) ? frame->pts / 90 : 0;
-            int ret = muxer_write_audio(ms->muxer, frame->data, frame->size, pts_ms);
+            int64_t dts_90k = (raw_pts >= 0) ? raw_pts : 0;
+
+            if (ms->base_pts_set) {
+                dts_90k -= ms->base_pts;
+                if (dts_90k < 0) dts_90k = 0;
+            }
+
+            int ret = muxer_write_audio(ms->muxer, frame->data, frame->size, dts_90k);
             if (ret != HLS2MP4_OK) ms->error = ret;
         }
     }
@@ -393,6 +433,9 @@ static void key_cache_free(KeyCache *cache)
     }
 }
 
+/* Number of segments to download ahead of the current one being processed */
+#define PREFETCH_AHEAD 4
+
 int hls2mp4_convert(const hls2mp4_options *opts)
 {
     if (!opts || !opts->input_url || !opts->output_path)
@@ -403,20 +446,29 @@ int hls2mp4_convert(const hls2mp4_options *opts)
 
     int ret;
 
+    /* Create a reusable HTTP session for playlists and keys */
+    HttpSession *session = http_session_new(timeout);
+    if (!session)
+        return HLS2MP4_ERR_NETWORK;
+
     /* Step 1: Fetch and parse the M3U8 playlist */
     log_msg(opts, "Fetching playlist: %s", opts->input_url);
 
     uint8_t *m3u8_data = NULL;
     size_t m3u8_size = 0;
-    ret = http_get_memory(opts->input_url, &m3u8_data, &m3u8_size, timeout);
-    if (ret != HLS2MP4_OK)
+    ret = http_session_get(session, opts->input_url, &m3u8_data, &m3u8_size);
+    if (ret != HLS2MP4_OK) {
+        http_session_free(session);
         return ret;
+    }
 
     M3U8Playlist playlist;
     ret = m3u8_parse((const char *)m3u8_data, m3u8_size, opts->input_url, &playlist);
     free(m3u8_data);
-    if (ret != HLS2MP4_OK)
+    if (ret != HLS2MP4_OK) {
+        http_session_free(session);
         return ret;
+    }
 
     /* If master playlist, follow the variant URL */
     if (playlist.count == -1) {
@@ -425,17 +477,22 @@ int hls2mp4_convert(const hls2mp4_options *opts)
         snprintf(variant_url, sizeof(variant_url), "%s", playlist.segments[0].url);
         m3u8_free(&playlist);
 
-        ret = http_get_memory(variant_url, &m3u8_data, &m3u8_size, timeout);
-        if (ret != HLS2MP4_OK)
+        ret = http_session_get(session, variant_url, &m3u8_data, &m3u8_size);
+        if (ret != HLS2MP4_OK) {
+            http_session_free(session);
             return ret;
+        }
 
         ret = m3u8_parse((const char *)m3u8_data, m3u8_size, variant_url, &playlist);
         free(m3u8_data);
-        if (ret != HLS2MP4_OK)
+        if (ret != HLS2MP4_OK) {
+            http_session_free(session);
             return ret;
+        }
 
         if (playlist.count <= 0) {
             m3u8_free(&playlist);
+            http_session_free(session);
             return HLS2MP4_ERR_PARSE;
         }
     }
@@ -446,6 +503,7 @@ int hls2mp4_convert(const hls2mp4_options *opts)
     Muxer *muxer = muxer_open(opts->output_path);
     if (!muxer) {
         m3u8_free(&playlist);
+        http_session_free(session);
         return HLS2MP4_ERR_MUXER;
     }
 
@@ -455,109 +513,151 @@ int hls2mp4_convert(const hls2mp4_options *opts)
 
     KeyCache *key_cache = NULL;
 
-    /* Step 3: Process each segment */
-    for (int i = 0; i < playlist.count; i++) {
-        M3U8Segment *seg = &playlist.segments[i];
-        log_msg(opts, "Processing segment %d/%d: %s", i + 1, playlist.count, seg->url);
+    /* Step 3: Process segments with prefetching.
+       We download segments in batches using curl_multi for parallelism.
+       While processing segment i, segments i+1..i+PREFETCH_AHEAD are
+       already downloading in the background. */
+    int batch_start = 0;
+    while (batch_start < playlist.count) {
+        int batch_end = batch_start + PREFETCH_AHEAD + 1;
+        if (batch_end > playlist.count) batch_end = playlist.count;
+        int batch_size = batch_end - batch_start;
 
-        /* Fetch segment with retries */
-        uint8_t *ts_data = NULL;
-        size_t ts_size = 0;
-        int fetched = 0;
-        for (int attempt = 0; attempt < max_retries; attempt++) {
-            ret = http_get_memory(seg->url, &ts_data, &ts_size, timeout);
+        /* Create a prefetch batch for this window */
+        HttpPrefetch *pf = http_prefetch_new(batch_size, timeout);
+        if (!pf) {
+            key_cache_free(key_cache);
+            muxer_close(muxer);
+            muxer_free(muxer);
+            m3u8_free(&playlist);
+            http_session_free(session);
+            return HLS2MP4_ERR_IO;
+        }
+
+        /* Enqueue all segments in this batch for parallel download */
+        for (int i = batch_start; i < batch_end; i++) {
+            http_prefetch_enqueue(pf, playlist.segments[i].url, i);
+        }
+
+        /* Process segments in order as their downloads complete */
+        for (int i = batch_start; i < batch_end; i++) {
+            M3U8Segment *seg = &playlist.segments[i];
+            log_msg(opts, "Processing segment %d/%d", i + 1, playlist.count);
+
+            uint8_t *ts_data = NULL;
+            size_t ts_size = 0;
+            int fetched = 0;
+
+            /* Try to get from prefetch first */
+            ret = http_prefetch_get(pf, i, &ts_data, &ts_size);
             if (ret == HLS2MP4_OK) {
                 fetched = 1;
-                break;
-            }
-            log_msg(opts, "Retry %d/%d for segment %d", attempt + 1, max_retries, i + 1);
-        }
-        if (!fetched) {
-            key_cache_free(key_cache);
-            muxer_close(muxer);
-            muxer_free(muxer);
-            m3u8_free(&playlist);
-            return HLS2MP4_ERR_NETWORK;
-        }
-
-        /* Decrypt if needed */
-        if (seg->key_url[0]) {
-            /* Fetch or use cached key */
-            KeyCache *kc = key_cache_find(key_cache, seg->key_url);
-            if (!kc) {
-                uint8_t *key_data = NULL;
-                size_t key_size = 0;
-                ret = http_get_memory(seg->key_url, &key_data, &key_size, timeout);
-                if (ret != HLS2MP4_OK || key_size != 16) {
-                    free(key_data);
-                    free(ts_data);
-                    key_cache_free(key_cache);
-                    muxer_close(muxer);
-                    muxer_free(muxer);
-                    m3u8_free(&playlist);
-                    return HLS2MP4_ERR_DECRYPT;
-                }
-                kc = (KeyCache *)calloc(1, sizeof(KeyCache));
-                if (!kc) {
-                    free(key_data);
-                    free(ts_data);
-                    key_cache_free(key_cache);
-                    muxer_close(muxer);
-                    muxer_free(muxer);
-                    m3u8_free(&playlist);
-                    return HLS2MP4_ERR_IO;
-                }
-                snprintf(kc->url, sizeof(kc->url), "%s", seg->key_url);
-                memcpy(kc->key, key_data, 16);
-                kc->next = key_cache;
-                key_cache = kc;
-                free(key_data);
-            }
-
-            /* Decrypt in place — size must be multiple of 16 for AES-CBC.
-               MPEG-TS segments should always be padded properly by the encoder. */
-            size_t decrypt_size = ts_size;
-            /* Round down to multiple of 16 if needed (shouldn't happen with proper content) */
-            decrypt_size = decrypt_size - (decrypt_size % 16);
-            if (decrypt_size > 0) {
-                ret = aes128_cbc_decrypt(ts_data, decrypt_size, kc->key, seg->iv);
-                if (ret != HLS2MP4_OK) {
-                    free(ts_data);
-                    key_cache_free(key_cache);
-                    muxer_close(muxer);
-                    muxer_free(muxer);
-                    m3u8_free(&playlist);
-                    return ret;
-                }
-                /* Adjust size for PKCS#7 padding */
-                if (decrypt_size > 0) {
-                    uint8_t pad = ts_data[decrypt_size - 1];
-                    if (pad > 0 && pad <= 16) {
-                        ts_size = decrypt_size - pad;
+            } else {
+                /* Prefetch failed — retry with session handle */
+                for (int attempt = 0; attempt < max_retries; attempt++) {
+                    ret = http_session_get(session, seg->url, &ts_data, &ts_size);
+                    if (ret == HLS2MP4_OK) {
+                        fetched = 1;
+                        break;
                     }
+                    log_msg(opts, "Retry %d/%d for segment %d",
+                            attempt + 1, max_retries, i + 1);
                 }
             }
+
+            if (!fetched) {
+                http_prefetch_free(pf);
+                key_cache_free(key_cache);
+                muxer_close(muxer);
+                muxer_free(muxer);
+                m3u8_free(&playlist);
+                http_session_free(session);
+                return HLS2MP4_ERR_NETWORK;
+            }
+
+            /* Decrypt if needed */
+            if (seg->key_url[0]) {
+                KeyCache *kc = key_cache_find(key_cache, seg->key_url);
+                if (!kc) {
+                    uint8_t *key_data = NULL;
+                    size_t key_size = 0;
+                    ret = http_session_get(session, seg->key_url,
+                                           &key_data, &key_size);
+                    if (ret != HLS2MP4_OK || key_size != 16) {
+                        free(key_data);
+                        free(ts_data);
+                        http_prefetch_free(pf);
+                        key_cache_free(key_cache);
+                        muxer_close(muxer);
+                        muxer_free(muxer);
+                        m3u8_free(&playlist);
+                        http_session_free(session);
+                        return HLS2MP4_ERR_DECRYPT;
+                    }
+                    kc = (KeyCache *)calloc(1, sizeof(KeyCache));
+                    if (!kc) {
+                        free(key_data);
+                        free(ts_data);
+                        http_prefetch_free(pf);
+                        key_cache_free(key_cache);
+                        muxer_close(muxer);
+                        muxer_free(muxer);
+                        m3u8_free(&playlist);
+                        http_session_free(session);
+                        return HLS2MP4_ERR_IO;
+                    }
+                    snprintf(kc->url, sizeof(kc->url), "%s", seg->key_url);
+                    memcpy(kc->key, key_data, 16);
+                    kc->next = key_cache;
+                    key_cache = kc;
+                    free(key_data);
+                }
+
+                size_t decrypt_size = ts_size - (ts_size % 16);
+                if (decrypt_size > 0) {
+                    ret = aes128_cbc_decrypt(ts_data, decrypt_size,
+                                             kc->key, seg->iv);
+                    if (ret != HLS2MP4_OK) {
+                        free(ts_data);
+                        http_prefetch_free(pf);
+                        key_cache_free(key_cache);
+                        muxer_close(muxer);
+                        muxer_free(muxer);
+                        m3u8_free(&playlist);
+                        http_session_free(session);
+                        return ret;
+                    }
+                    uint8_t pad = ts_data[decrypt_size - 1];
+                    if (pad > 0 && pad <= 16)
+                        ts_size = decrypt_size - pad;
+                }
+            }
+
+            /* Demux TS data */
+            ret = ts_demux(ts_data, ts_size, ts_frame_callback, &ms);
+            free(ts_data);
+
+            if (ret != HLS2MP4_OK || ms.error) {
+                http_prefetch_free(pf);
+                key_cache_free(key_cache);
+                muxer_close(muxer);
+                muxer_free(muxer);
+                m3u8_free(&playlist);
+                http_session_free(session);
+                return (ms.error) ? ms.error : ret;
+            }
+
+            if (opts->on_progress)
+                opts->on_progress(i + 1, playlist.count, opts->userdata);
         }
 
-        /* Demux TS data */
-        ret = ts_demux(ts_data, ts_size, ts_frame_callback, &ms);
-        free(ts_data);
-
-        if (ret != HLS2MP4_OK || ms.error) {
-            key_cache_free(key_cache);
-            muxer_close(muxer);
-            muxer_free(muxer);
-            m3u8_free(&playlist);
-            return (ms.error) ? ms.error : ret;
-        }
-
-        /* Progress callback */
-        if (opts->on_progress)
-            opts->on_progress(i + 1, playlist.count, opts->userdata);
+        http_prefetch_free(pf);
+        batch_start = batch_end;
     }
 
     /* Step 4: Finalize */
     key_cache_free(key_cache);
+    http_session_free(session);
     ret = muxer_close(muxer);
     muxer_free(muxer);
     m3u8_free(&playlist);

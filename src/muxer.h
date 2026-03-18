@@ -15,11 +15,12 @@ int    muxer_set_video_params(Muxer *m, const uint8_t *sps, size_t sps_size,
 int    muxer_set_audio_params(Muxer *m, int sample_rate,
                               int channels, int aac_profile);
 
-/* pts_ms: presentation timestamp in milliseconds */
+/* dts_90k/pts_90k: timestamps in 90kHz units (from TS PES header) */
 int    muxer_write_video(Muxer *m, const uint8_t *data,
-                         size_t size, int64_t pts_ms, int is_keyframe);
+                         size_t size, int64_t dts_90k, int64_t pts_90k,
+                         int is_keyframe);
 int    muxer_write_audio(Muxer *m, const uint8_t *data,
-                         size_t size, int64_t pts_ms);
+                         size_t size, int64_t dts_90k);
 
 int    muxer_close(Muxer *m);
 void   muxer_free(Muxer *m);
