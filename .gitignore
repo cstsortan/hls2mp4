@@ -8,7 +8,9 @@ CMakeFiles/
 cmake_install.cmake
 Makefile
 output_mp4/
+output_ffmpeg/
 debug_segment
 debug_pat_pmt
 validate_mp4
-tests/output_mp4/
+output_mp4/
+.DS_Store
