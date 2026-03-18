@@ -1,0 +1,13 @@
+build/
+*.o
+*.a
+*.so
+*.dylib
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+output_mp4/
+debug_segment
+debug_pat_pmt
+validate_mp4
