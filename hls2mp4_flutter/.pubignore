@@ -1,0 +1,3 @@
+android/.deps_build/
+android/.cxx/
+android/build_android_deps.sh

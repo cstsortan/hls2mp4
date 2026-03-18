@@ -1,6 +1,12 @@
 name: hls2mp4_flutter
-description: "Flutter FFI plugin for converting HLS streams to MP4 files"
+description: >
+  Convert HLS streams (.m3u8) to MP4 files. Pure C implementation with no
+  FFmpeg dependency. Supports AES-128 encrypted segments, multi-variant
+  playlists, and progress callbacks via dart:ffi.
 version: 0.0.1
+homepage: https://github.com/cstsortan/hls2mp4
+repository: https://github.com/cstsortan/hls2mp4
+issue_tracker: https://github.com/cstsortan/hls2mp4/issues
 
 environment:
   sdk: ^3.10.1

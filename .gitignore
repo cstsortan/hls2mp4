@@ -14,9 +14,8 @@ validate_mp4
 .DS_Store
 comparison_report.txt
 
-# Flutter plugin
+# Flutter plugin build artifacts
 hls2mp4_flutter/android/.deps_build/
-hls2mp4_flutter/android/prebuilt/
 hls2mp4_flutter/android/.cxx/
 hls2mp4_flutter/example/build/
 hls2mp4_flutter/example/ios/Pods/
@@ -29,4 +28,3 @@ hls2mp4_flutter/example/android/.gradle/
 hls2mp4_flutter/example/android/app/build/
 hls2mp4_flutter/example/.dart_tool/
 hls2mp4_flutter/.dart_tool/
-*.lock

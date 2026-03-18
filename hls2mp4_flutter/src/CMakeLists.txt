@@ -34,17 +34,17 @@ if(ANDROID)
     # Support Android 15 16k page size
     target_link_options(hls2mp4_flutter PRIVATE "-Wl,-z,max-page-size=16384")
 
-    # Android: use prebuilt curl and mbedtls from android/prebuilt/<ABI>/
-    set(PREBUILT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../android/prebuilt/${ANDROID_ABI}")
+    # Use vendored prebuilt curl and mbedtls for Android
+    set(VENDORED_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../android/prebuilt/${ANDROID_ABI}")
 
     target_include_directories(hls2mp4_flutter PRIVATE
-        "${PREBUILT_DIR}/include"
+        "${VENDORED_DIR}/include"
     )
     target_link_libraries(hls2mp4_flutter PRIVATE
-        "${PREBUILT_DIR}/lib/libcurl.a"
-        "${PREBUILT_DIR}/lib/libmbedtls.a"
-        "${PREBUILT_DIR}/lib/libmbedx509.a"
-        "${PREBUILT_DIR}/lib/libmbedcrypto.a"
+        "${VENDORED_DIR}/lib/libcurl.a"
+        "${VENDORED_DIR}/lib/libmbedtls.a"
+        "${VENDORED_DIR}/lib/libmbedx509.a"
+        "${VENDORED_DIR}/lib/libmbedcrypto.a"
     )
 else()
     # macOS / desktop: find system packages

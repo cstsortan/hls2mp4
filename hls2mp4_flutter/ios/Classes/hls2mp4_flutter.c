@@ -4,5 +4,7 @@
 #include "../../src/src/http.c"
 #include "../../src/src/m3u8.c"
 #include "../../src/src/ts_demux.c"
-#include "../../src/src/aes.c"
 #include "../../src/src/muxer.c"
+
+// Use CommonCrypto on Apple platforms instead of mbedTLS
+#include "../../src/src/aes_apple.c"

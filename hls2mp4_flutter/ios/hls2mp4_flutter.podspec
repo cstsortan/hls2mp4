@@ -3,15 +3,15 @@ Pod::Spec.new do |s|
   s.version          = '0.0.1'
   s.summary          = 'HLS to MP4 converter Flutter plugin'
   s.description      = 'Flutter FFI plugin wrapping the hls2mp4 C library'
-  s.homepage         = 'http://example.com'
+  s.homepage         = 'https://github.com/cstsortan/hls2mp4'
   s.license          = { :file => '../LICENSE' }
-  s.author           = { 'Author' => 'email@example.com' }
+  s.author           = { 'Christos Tsortanidis' => 'tsortanidis.ch@gmail.com' }
 
   s.source           = { :path => '.' }
   s.source_files     = 'Classes/**/*'
   s.dependency 'Flutter'
   s.dependency 'curl', '~> 8.5.0'
-  s.dependency 'mbedTLS', '~> 2.14.1'
+  s.frameworks = 'Security'
   s.platform = :ios, '13.0'
   s.static_framework = true
 
@@ -25,7 +25,6 @@ Pod::Spec.new do |s|
     ].join(' '),
     'GCC_C_LANGUAGE_STANDARD' => 'c99',
   }
-  # Prevent the linker from dead-stripping FFI symbols only referenced from Dart
   s.user_target_xcconfig = {
     'OTHER_LDFLAGS' => '-ObjC -all_load',
   }

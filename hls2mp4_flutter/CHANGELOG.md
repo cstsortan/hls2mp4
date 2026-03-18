@@ -1,3 +1,8 @@
 ## 0.0.1
 
-* TODO: Describe initial release.
+* Initial release
+* HLS to MP4 conversion via dart:ffi
+* iOS, Android, and macOS support
+* Progress callbacks via isolate-based API
+* AES-128-CBC encrypted segment support
+* Multi-variant playlist support (auto-selects highest bandwidth)
