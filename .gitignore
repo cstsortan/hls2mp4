@@ -1,6 +1,5 @@
 build/
 *.o
-*.a
 *.so
 *.dylib
 CMakeCache.txt
@@ -12,5 +11,22 @@ output_ffmpeg/
 debug_segment
 debug_pat_pmt
 validate_mp4
-output_mp4/
 .DS_Store
+comparison_report.txt
+
+# Flutter plugin
+hls2mp4_flutter/android/.deps_build/
+hls2mp4_flutter/android/prebuilt/
+hls2mp4_flutter/android/.cxx/
+hls2mp4_flutter/example/build/
+hls2mp4_flutter/example/ios/Pods/
+hls2mp4_flutter/example/ios/.symlinks/
+hls2mp4_flutter/example/macos/Pods/
+hls2mp4_flutter/example/macos/.symlinks/
+hls2mp4_flutter/example/macos/Flutter/ephemeral/
+hls2mp4_flutter/example/ios/Flutter/ephemeral/
+hls2mp4_flutter/example/android/.gradle/
+hls2mp4_flutter/example/android/app/build/
+hls2mp4_flutter/example/.dart_tool/
+hls2mp4_flutter/.dart_tool/
+*.lock
