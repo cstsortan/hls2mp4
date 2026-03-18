@@ -5,6 +5,18 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* ---------- Android CA certificate path ---------- */
+
+#ifdef __ANDROID__
+#define ANDROID_CA_BUNDLE "/system/etc/security/cacerts"
+static void curl_set_android_ca(CURL *curl)
+{
+    curl_easy_setopt(curl, CURLOPT_CAPATH, ANDROID_CA_BUNDLE);
+}
+#else
+static void curl_set_android_ca(CURL *curl) { (void)curl; }
+#endif
+
 /* ---------- Shared write callback ---------- */
 
 typedef struct {
@@ -54,6 +66,8 @@ int http_get_memory(const char *url, uint8_t **out_data, size_t *out_size, int t
     if (!curl)
         return HLS2MP4_ERR_NETWORK;
 
+    curl_set_android_ca(curl);
+
     MemBuffer buf;
     membuf_init(&buf);
 
@@ -100,6 +114,8 @@ int http_get_file(const char *url, const char *path, int timeout_ms)
         return HLS2MP4_ERR_NETWORK;
     }
 
+    curl_set_android_ca(curl);
+
     curl_easy_setopt(curl, CURLOPT_URL, url);
     curl_easy_setopt(curl, CURLOPT_WRITEDATA, fp);
     curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
@@ -136,6 +152,8 @@ HttpSession *http_session_new(int timeout_ms)
         return NULL;
     }
     s->timeout_ms = timeout_ms > 0 ? timeout_ms : 10000;
+
+    curl_set_android_ca(s->curl);
 
     /* Configure once — these persist across requests */
     curl_easy_setopt(s->curl, CURLOPT_WRITEFUNCTION, mem_write_cb);
@@ -292,6 +310,8 @@ void http_prefetch_enqueue(HttpPrefetch *pf, const char *url, int index)
 
     slot->easy = curl_easy_init();
     if (!slot->easy) return;
+
+    curl_set_android_ca(slot->easy);
 
     curl_easy_setopt(slot->easy, CURLOPT_URL, url);
     curl_easy_setopt(slot->easy, CURLOPT_WRITEFUNCTION, mem_write_cb);

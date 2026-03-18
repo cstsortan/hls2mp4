@@ -192,10 +192,24 @@ cd hls2mp4_flutter
 # Generate FFI bindings (only needed after changing hls2mp4.h)
 dart run ffigen --config ffigen.yaml
 
+# Build Android prebuilt dependencies (first time only)
+cd android && ./build_android_deps.sh && cd ..
+
 # Run the example app
 cd example
-flutter run -d macos   # or -d ios, etc.
+flutter run -d macos   # or -d ios, -d android
 ```
+
+#### Android
+
+Android requires cross-compiled curl and mbedTLS static libraries. Run the build script once before your first Android build:
+
+```bash
+cd hls2mp4_flutter/android
+./build_android_deps.sh
+```
+
+This downloads curl 8.12.1 and mbedTLS 3.6.3, cross-compiles them for arm64-v8a, armeabi-v7a, and x86_64, and places the results in `android/prebuilt/`.
 
 ### Example App
 
@@ -241,7 +255,8 @@ tests/
   test_aes.c            AES decryption unit tests
 hls2mp4_flutter/        Flutter FFI plugin (iOS, Android, macOS)
   lib/                  Dart API wrapper
-  src/                  C source (copied from parent)
+  src/                  Symlinks to ../src, ../include, ../third_party
+  android/              Android build config + prebuilt dependency script
   example/              Flutter example app
 ```
 
