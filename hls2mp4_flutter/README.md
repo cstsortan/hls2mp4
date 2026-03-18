@@ -1,92 +1,95 @@
 # hls2mp4_flutter
 
-A new Flutter FFI plugin project.
+A Flutter plugin for converting HLS streams (.m3u8) to MP4 files. Uses a pure C implementation via dart:ffi with no FFmpeg dependency.
 
-## Getting Started
+## Features
 
-This project is a starting point for a Flutter
-[FFI plugin](https://flutter.dev/to/ffi-package),
-a specialized package that includes native code directly invoked with Dart FFI.
+- Convert any HLS stream URL to a local MP4 file
+- Multi-variant playlist support (auto-selects highest bandwidth)
+- AES-128-CBC encrypted segment support
+- Real-time progress callbacks
+- Runs on a background isolate (non-blocking)
+- No FFmpeg, no GPL/LGPL code
 
-## Project structure
+## Platforms
 
-This template uses the following structure:
+| Platform | Status |
+|----------|--------|
+| Android  | Supported |
+| iOS      | Supported |
+| macOS    | Supported |
 
-* `src`: Contains the native source code, and a CmakeFile.txt file for building
-  that source code into a dynamic library.
+## Usage
 
-* `lib`: Contains the Dart code that defines the API of the plugin, and which
-  calls into the native code using `dart:ffi`.
+```dart
+import 'package:hls2mp4_flutter/hls2mp4_flutter.dart';
 
-* platform folders (`android`, `ios`, `windows`, etc.): Contains the build files
-  for building and bundling the native code library with the platform application.
+final result = await Hls2Mp4Converter.convert(
+  inputUrl: 'https://example.com/stream/playlist.m3u8',
+  outputPath: '/path/to/output.mp4',
+  timeoutMs: 30000,
+  maxRetries: 3,
+  onProgress: (progress) {
+    print('${(progress.fraction * 100).toStringAsFixed(0)}%');
+  },
+);
 
-## Building and bundling native code
-
-The `pubspec.yaml` specifies FFI plugins as follows:
-
-```yaml
-  plugin:
-    platforms:
-      some_platform:
-        ffiPlugin: true
+if (result.success) {
+  print('Done!');
+} else {
+  print('Error: ${result.errorMessage}');
+}
 ```
 
-This configuration invokes the native build for the various target platforms
-and bundles the binaries in Flutter applications using these FFI plugins.
+## API
 
-This can be combined with dartPluginClass, such as when FFI is used for the
-implementation of one platform in a federated plugin:
+### `Hls2Mp4Converter.convert()`
 
-```yaml
-  plugin:
-    implements: some_other_plugin
-    platforms:
-      some_platform:
-        dartPluginClass: SomeClass
-        ffiPlugin: true
-```
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `inputUrl` | `String` | URL to the .m3u8 playlist (required) |
+| `outputPath` | `String` | Local file path for the output .mp4 (required) |
+| `onProgress` | `void Function(ConvertProgress)?` | Progress callback |
+| `timeoutMs` | `int` | HTTP timeout in ms (0 = default 10s) |
+| `maxRetries` | `int` | Per-segment retry count (0 = default 3) |
 
-A plugin can have both FFI and method channels:
+Returns a `Future<ConvertResult>` with:
+- `success` — whether the conversion completed
+- `errorMessage` — human-readable error (on failure)
+- `errorCode` — numeric error code (on failure)
 
-```yaml
-  plugin:
-    platforms:
-      some_platform:
-        pluginClass: SomeName
-        ffiPlugin: true
-```
+### `ConvertProgress`
 
-The native build systems that are invoked by FFI (and method channel) plugins are:
+| Property | Type | Description |
+|----------|------|-------------|
+| `segmentsDone` | `int` | Segments downloaded so far |
+| `segmentsTotal` | `int` | Total segments in the playlist |
+| `fraction` | `double` | Progress from 0.0 to 1.0 |
 
-* For Android: Gradle, which invokes the Android NDK for native builds.
-  * See the documentation in android/build.gradle.
-* For iOS and MacOS: Xcode, via CocoaPods.
-  * See the documentation in ios/hls2mp4_flutter.podspec.
-  * See the documentation in macos/hls2mp4_flutter.podspec.
-* For Linux and Windows: CMake.
-  * See the documentation in linux/CMakeLists.txt.
-  * See the documentation in windows/CMakeLists.txt.
+## Error Codes
 
-## Binding to native code
+| Code | Meaning |
+|------|---------|
+| 0 | Success |
+| -1 | Network error |
+| -2 | Playlist parse error |
+| -3 | TS demux error |
+| -4 | AES decryption error |
+| -5 | MP4 muxer error |
+| -6 | File I/O error |
 
-To use the native code, bindings in Dart are needed.
-To avoid writing these by hand, they are generated from the header file
-(`src/hls2mp4_flutter.h`) by `package:ffigen`.
-Regenerate the bindings by running `dart run ffigen --config ffigen.yaml`.
+## Platform Notes
 
-## Invoking native code
+### Android
+- Internet permission is required in your `AndroidManifest.xml`
+- For HTTP (non-HTTPS) streams, add `android:usesCleartextTraffic="true"`
 
-Very short-running native functions can be directly invoked from any isolate.
-For example, see `sum` in `lib/hls2mp4_flutter.dart`.
+### iOS
+- For HTTP streams, add `NSAllowsArbitraryLoads` to your `Info.plist`
 
-Longer-running functions should be invoked on a helper isolate to avoid
-dropping frames in Flutter applications.
-For example, see `sumAsync` in `lib/hls2mp4_flutter.dart`.
+### macOS
+- Add `com.apple.security.network.client` entitlement for network access
 
-## Flutter help
+## License
 
-For help getting started with Flutter, view our
-[online documentation](https://docs.flutter.dev), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
-
+MIT

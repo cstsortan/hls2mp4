@@ -1,3 +1,10 @@
+## 0.0.2
+
+* Updated README with full API documentation and platform notes
+* Added MIT LICENSE file
+* Use CommonCrypto on Apple platforms instead of mbedTLS dependency
+* Stripped Android prebuilt libraries (56MB -> 17MB)
+
 ## 0.0.1
 
 * Initial release
